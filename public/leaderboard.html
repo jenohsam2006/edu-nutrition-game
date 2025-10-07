@@ -1,0 +1,32 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Leaderboard - Edu Nutrition Game</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Global Leaderboard</h1>
+    <ol id="board"></ol>
+    <div><a href="/">Back</a></div>
+  </div>
+
+  <script>
+    async function loadBoard() {
+      const res = await fetch('/api/leaderboard');
+      const data = await res.json();
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      (data.leaderboard||[]).forEach(r => {
+        const li = document.createElement('li');
+        li.textContent = r.username + ' — ' + r.best_score;
+        board.appendChild(li);
+      });
+    }
+    loadBoard();
+  </script>
+</body>
+</html>

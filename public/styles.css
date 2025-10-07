@@ -1,0 +1,9 @@
+
+body { font-family: Arial, Helvetica, sans-serif; background:#f6f9fc; color:#222; padding:20px; }
+.container { max-width:900px; margin:0 auto; background:white; padding:20px; border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,0.05); }
+.card { padding:10px; margin-bottom:10px; border:1px solid #eee; border-radius:6px; }
+input { display:block; margin:6px 0; padding:8px; width:100%; max-width:400px; }
+button { padding:8px 12px; margin-top:6px; cursor:pointer; }
+#choices button { display:block; margin:6px 0; }
+.notes { margin-top:12px; font-size:14px; color:#444; }
+a { color:#0b66ff; text-decoration:none; }

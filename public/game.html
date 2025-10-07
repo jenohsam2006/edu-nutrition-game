@@ -1,0 +1,123 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Play - Edu Nutrition Game</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Play — Choose a Challenge</h1>
+    <div id="controls">
+      <button data-cat="Food Group Frenzy" class="catBtn">Food Group Frenzy</button>
+      <button data-cat="Balanced Plate Builder" class="catBtn">Balanced Plate Builder</button>
+      <button data-cat="Sustainability Sprint" class="catBtn">Sustainability Sprint</button>
+      <button data-cat="Hydration Hero" class="catBtn">Hydration Hero</button>
+    </div>
+
+    <div id="gameArea" style="display:none">
+      <div id="questionBox">
+        <div id="qPrompt"></div>
+        <div id="choices"></div>
+        <div id="timer">Time: <span id="t">0</span>s</div>
+      </div>
+      <div id="scoreBox">Score: <span id="score">0</span></div>
+      <button id="btnEnd">End Game & Save Score</button>
+    </div>
+
+    <div><a href="/">Back to Home</a></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // minimal gameplay logic
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('Please login first');
+      location.href = '/';
+    }
+    const catButtons = document.querySelectorAll('.catBtn');
+    const gameArea = document.getElementById('gameArea');
+    const qPrompt = document.getElementById('qPrompt');
+    const choicesDiv = document.getElementById('choices');
+    const timerSpan = document.getElementById('t');
+    const scoreSpan = document.getElementById('score');
+    const btnEnd = document.getElementById('btnEnd');
+    let questions = [];
+    let current = 0;
+    let timer = null;
+    let timeLeft = 10;
+    let score = 0;
+
+    const socket = io({ auth: { token } });
+    socket.on('connect_error', err => console.log('socket error', err.message));
+    socket.on('status', s => console.log('status', s));
+    socket.on('invite', data => alert('Invite from '+data.from));
+
+    catButtons.forEach(b => b.addEventListener('click', async () => {
+      const cat = b.dataset.cat;
+      questions = await fetchQuestions(cat, 10);
+      current = 0; score = 0;
+      scoreSpan.textContent = score;
+      document.getElementById('gameArea').style.display = 'block';
+      showQuestion();
+    }));
+
+    async function fetchQuestions(cat, n) {
+      const res = await fetch('/api/questions?category='+encodeURIComponent(cat)+'&n='+n, { headers: { Authorization: 'Bearer '+token }});
+      const data = await res.json();
+      return data.questions || [];
+    }
+
+    function showQuestion() {
+      if (current >= questions.length) return endGame();
+      const q = questions[current];
+      qPrompt.textContent = q.prompt;
+      choicesDiv.innerHTML = '';
+      q.choices.forEach((c,i) => {
+        const btn = document.createElement('button');
+        btn.textContent = c;
+        btn.onclick = () => answer(i);
+        choicesDiv.appendChild(btn);
+      });
+      timeLeft = 10;
+      timerSpan.textContent = timeLeft;
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        timerSpan.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          current++;
+          showQuestion();
+        }
+      }, 1000);
+    }
+
+    function answer(i) {
+      clearInterval(timer);
+      const q = questions[current];
+      if (i === q.correct_index) {
+        score += 10;
+      } else {
+        score += 0;
+      }
+      scoreSpan.textContent = score;
+      current++;
+      setTimeout(showQuestion, 400);
+    }
+
+    async function endGame() {
+      document.getElementById('gameArea').style.display = 'none';
+      // save score
+      await fetch('/api/score', { method:'POST', headers: { 'Content-Type':'application/json', Authorization: 'Bearer '+token }, body: JSON.stringify({ score })});
+      alert('Game ended. Score saved: '+score);
+      location.href = '/leaderboard.html';
+    }
+
+    btnEnd.onclick = endGame;
+  </script>
+</body>
+</html>

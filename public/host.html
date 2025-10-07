@@ -1,0 +1,62 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Host Panel - Edu Nutrition Game</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Host Panel (Add / Delete Questions)</h1>
+    <form id="qForm">
+      <input id="prompt" placeholder="Prompt" required />
+      <input id="choices" placeholder='Choices (comma separated)' required />
+      <input id="correct" placeholder="Correct index (0-based)" required />
+      <input id="category" placeholder="Category (e.g. Food Group Frenzy)" />
+      <button>Add Question</button>
+    </form>
+    <h3>Existing Questions</h3>
+    <ul id="qList"></ul>
+    <div><a href="/">Back</a></div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) { alert('Please login as host'); location.href = '/'; }
+    const qForm = document.getElementById('qForm');
+    const qList = document.getElementById('qList');
+
+    async function loadQuestions() {
+      const res = await fetch('/api/questions?n=50', { headers: { Authorization: 'Bearer '+token }});
+      const data = await res.json();
+      qList.innerHTML = '';
+      (data.questions||[]).forEach(q => {
+        const li = document.createElement('li');
+        li.textContent = `${q.id} — [${q.category}] ${q.prompt} (${q.choices.join(' | ')}) `;
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.onclick = async () => {
+          await fetch('/api/questions/'+q.id, { method:'DELETE', headers: { Authorization: 'Bearer '+token }});
+          loadQuestions();
+        };
+        li.appendChild(del);
+        qList.appendChild(li);
+      });
+    }
+    qForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const prompt = document.getElementById('prompt').value;
+      const choices = document.getElementById('choices').value.split(',').map(s=>s.trim());
+      const correct_index = parseInt(document.getElementById('correct').value,10);
+      const category = document.getElementById('category').value || 'General';
+      await fetch('/api/questions', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization: 'Bearer '+token }, body: JSON.stringify({ prompt, choices, correct_index, category })});
+      qForm.reset();
+      loadQuestions();
+    };
+
+    loadQuestions();
+  </script>
+</body>
+</html>

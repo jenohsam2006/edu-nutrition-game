@@ -1,0 +1,47 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Edu Nutrition Game - Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Edu Nutrition Game</h1>
+    <div id="auth">
+      <div class="card">
+        <h3>Login</h3>
+        <input id="loginUser" placeholder="username" />
+        <input id="loginPass" type="password" placeholder="password" />
+        <button id="btnLogin">Login</button>
+      </div>
+      <div class="card">
+        <h3>Register</h3>
+        <input id="regUser" placeholder="username" />
+        <input id="regPass" type="password" placeholder="password" />
+        <button id="btnRegister">Register</button>
+      </div>
+    </div>
+
+    <div id="links" style="display:none">
+      <p>Welcome, <span id="me"></span></p>
+      <a href="/game.html">Play Games</a> ·
+      <a href="/leaderboard.html">Leaderboard</a> ·
+      <a href="/host.html" id="hostLink" style="display:none">Host Panel</a> ·
+      <a href="#" id="logout">Logout</a>
+    </div>
+
+    <div class="notes">
+      <h4>Demo instructions</h4>
+      <ul>
+        <li>Default host user (can add/delete questions): <b>host / hostpass</b></li>
+        <li>After login, go to "Play Games" to start.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
