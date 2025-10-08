@@ -1,31 +1,139 @@
-
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>Leaderboard - Edu Nutrition Game</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="stylesheet" href="/styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* Basic Reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, #c2e9fb 0%, #a1c4fd 100%);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      max-width: 400px;
+      width: 100%;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    h1 {
+      color: #2a5298;
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+    }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0;
+    }
+
+    li {
+      background: #f2f8ff;
+      margin: 0.5rem 0;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.2s;
+    }
+
+    li:hover {
+      transform: scale(1.02);
+      background: #eaf3ff;
+    }
+
+    li span {
+      font-weight: 600;
+      color: #2a5298;
+    }
+
+    .error {
+      color: #d9534f;
+      margin-top: 1rem;
+    }
+
+    .loading {
+      color: #777;
+      font-style: italic;
+      margin-top: 1rem;
+    }
+
+    a {
+      text-decoration: none;
+      color: #2a5298;
+      font-weight: bold;
+      margin-top: 1rem;
+      display: inline-block;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
   <div class="container">
-    <h1>Global Leaderboard</h1>
+    <h1>🌍 Global Leaderboard</h1>
+    <div id="loading" class="loading">Loading leaderboard...</div>
     <ol id="board"></ol>
-    <div><a href="/">Back</a></div>
+    <div id="error" class="error"></div>
+    <a href="/">⬅ Back to Home</a>
   </div>
 
   <script>
     async function loadBoard() {
-      const res = await fetch('/api/leaderboard');
-      const data = await res.json();
       const board = document.getElementById('board');
-      board.innerHTML = '';
-      (data.leaderboard||[]).forEach(r => {
-        const li = document.createElement('li');
-        li.textContent = r.username + ' — ' + r.best_score;
-        board.appendChild(li);
-      });
+      const loading = document.getElementById('loading');
+      const error = document.getElementById('error');
+
+      try {
+        const res = await fetch('/api/leaderboard');
+        if (!res.ok) throw new Error('Failed to load leaderboard.');
+        const data = await res.json();
+
+        const leaderboard = (data.leaderboard || []).sort(
+          (a, b) => b.best_score - a.best_score
+        );
+
+        board.innerHTML = '';
+        loading.style.display = 'none';
+
+        if (leaderboard.length === 0) {
+          board.innerHTML = '<li>No players yet. Be the first!</li>';
+          return;
+        }
+
+        leaderboard.forEach((r, i) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span>#${i + 1}. ${r.username}</span> <span>${r.best_score}</span>`;
+          board.appendChild(li);
+        });
+      } catch (err) {
+        loading.style.display = 'none';
+        error.textContent = err.message || 'Something went wrong.';
+      }
     }
+
     loadBoard();
   </script>
 </body>
